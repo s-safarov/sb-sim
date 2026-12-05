@@ -43,8 +43,9 @@ jobs:
         env:
           MES_KEY: ${{ secrets.MES_KEY }}
         run: |
-          cd /kaggle/working 2>/dev/null || cd /tmp
-          tar czf /tmp/r.tgz -C /tmp/p log.txt -C /kaggle/working $(cd /kaggle/working 2>/dev/null && ls screen_results.csv submission_*.csv cands 2>/dev/null) || tar czf /tmp/r.tgz -C /tmp/p log.txt
+          mkdir -p /tmp/out && cp /tmp/p/log.txt /tmp/out/ 2>/dev/null || true
+          cp /kaggle/working/screen_results.csv /kaggle/working/submission_*.csv /tmp/out/ 2>/dev/null || true
+          tar czf /tmp/r.tgz -C /tmp/out .
           openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/r.tgz -out /tmp/r.enc -pass env:MES_KEY
       - uses: actions/upload-artifact@v4
         if: always()
