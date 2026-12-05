@@ -22,7 +22,7 @@ jobs:
         run: |
           set -e
           sudo mkdir -p /kaggle/input/competitions/x /kaggle/working && sudo chown -R $USER /kaggle
-          pip install -q -U kaggle numpy pandas scipy scikit-learn lightgbm h5py requests 2>&1 | tail -2
+          pip install -q -U six kaggle numpy pandas scipy scikit-learn lightgbm h5py requests 2>&1 | tail -2
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
           C=/kaggle/input/competitions/mesogeos-plus-one; mkdir -p $C
           export KAGGLE_API_TOKEN="$(printf '%s' "$KAGGLE_API_TOKEN" | tr -d '[:space:]')"
