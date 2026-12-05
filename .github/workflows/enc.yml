@@ -1,0 +1,49 @@
+name: enc
+on:
+  workflow_dispatch:
+    inputs:
+      payload: {description: "encrypted payload file", default: "enc/p1.enc"}
+      idx: {description: "JSON list of job indexes", default: "[0]"}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        i: ${{ fromJSON(github.event.inputs.idx) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: setup
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -e
+          sudo mkdir -p /kaggle/input/competitions/x /kaggle/working && sudo chown -R $USER /kaggle
+          pip install -q kaggle numpy pandas scipy scikit-learn lightgbm h5py requests > /dev/null
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu > /dev/null
+          C=/kaggle/input/competitions/mesogeos-plus-one; mkdir -p $C
+          kaggle competitions download -c mesogeos-plus-one -p $C -q > /dev/null 2>&1
+          cd $C && for z in *.zip; do unzip -q -o "$z" && rm "$z"; done
+          rmdir /kaggle/input/competitions/x
+          echo "files: $(ls $C | wc -l)"
+      - name: run
+        env:
+          MES_KEY: ${{ secrets.MES_KEY }}
+        run: |
+          mkdir -p /tmp/p && openssl enc -d -aes-256-cbc -pbkdf2 -in "${{ github.event.inputs.payload }}" -pass env:MES_KEY | tar xz -C /tmp/p
+          cd /tmp/p && SPECS_FILE=/tmp/p/specs.json IDX=${{ matrix.i }} python mesjob.py > /tmp/p/log.txt 2>&1 || echo "exit $?"
+          echo "done"
+      - name: pack
+        if: always()
+        env:
+          MES_KEY: ${{ secrets.MES_KEY }}
+        run: |
+          cd /kaggle/working 2>/dev/null || cd /tmp
+          tar czf /tmp/r.tgz -C /tmp/p log.txt -C /kaggle/working $(cd /kaggle/working 2>/dev/null && ls screen_results.csv submission_*.csv cands 2>/dev/null) || tar czf /tmp/r.tgz -C /tmp/p log.txt
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/r.tgz -out /tmp/r.enc -pass env:MES_KEY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "r${{ matrix.i }}", path: /tmp/r.enc, retention-days: 3}
