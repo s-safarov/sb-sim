@@ -31,13 +31,6 @@ jobs:
           cache: pip
           cache-dependency-path: starter-kit/pyproject.toml
       - run: pip install -q ./starter-kit
-      - name: policies (private Kaggle dataset)
-        env:
-          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
-        run: |
-          pip install -q kaggle
-          kaggle datasets download safar1/sb-policies -p sb --unzip --force > /dev/null
-          ls sb
       - name: run
         working-directory: starter-kit
         env:
