@@ -34,6 +34,7 @@ jobs:
       - name: run
         env:
           MES_KEY: ${{ secrets.MES_KEY }}
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
         run: |
           mkdir -p /tmp/p && openssl enc -d -aes-256-cbc -pbkdf2 -in "${{ github.event.inputs.payload }}" -pass env:MES_KEY | tar xz -C /tmp/p
           cd /tmp/p && SPECS_FILE=/tmp/p/specs.json IDX=${{ matrix.i }} python mesjob.py > /tmp/p/log.txt 2>&1 || echo "exit $?"
