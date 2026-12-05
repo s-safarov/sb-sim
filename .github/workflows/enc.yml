@@ -44,7 +44,7 @@ jobs:
           MES_KEY: ${{ secrets.MES_KEY }}
         run: |
           mkdir -p /tmp/out && cp /tmp/p/log.txt /tmp/out/ 2>/dev/null || true
-          cp /kaggle/working/screen_results.csv /kaggle/working/submission_*.csv /tmp/out/ 2>/dev/null || true
+          cp /kaggle/working/screen_results.csv /kaggle/working/search.csv /kaggle/working/submission_*.csv /tmp/out/ 2>/dev/null || true
           tar czf /tmp/r.tgz -C /tmp/out .
           openssl enc -aes-256-cbc -pbkdf2 -salt -in /tmp/r.tgz -out /tmp/r.enc -pass env:MES_KEY
       - uses: actions/upload-artifact@v4
