@@ -22,10 +22,13 @@ jobs:
         run: |
           set -e
           sudo mkdir -p /kaggle/input/competitions/x /kaggle/working && sudo chown -R $USER /kaggle
-          pip install -q kaggle numpy pandas scipy scikit-learn lightgbm h5py requests > /dev/null
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu > /dev/null
+          pip install -q -U kaggle numpy pandas scipy scikit-learn lightgbm h5py requests 2>&1 | tail -2
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu 2>&1 | tail -2
           C=/kaggle/input/competitions/mesogeos-plus-one; mkdir -p $C
-          kaggle competitions download -c mesogeos-plus-one -p $C -q > /dev/null 2>&1
+          export KAGGLE_API_TOKEN="$(printf '%s' "$KAGGLE_API_TOKEN" | tr -d '
+ ')"
+          echo "kaggle $(kaggle --version 2>&1 | tail -1)"
+          kaggle competitions download -c mesogeos-plus-one -p $C > /tmp/kd.txt 2>&1 || { echo "download failed:"; tail -5 /tmp/kd.txt | cut -c1-200; exit 1; }
           cd $C && for z in *.zip; do unzip -q -o "$z" && rm "$z"; done
           rmdir /kaggle/input/competitions/x
           echo "files: $(ls $C | wc -l)"
