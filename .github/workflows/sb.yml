@@ -31,6 +31,10 @@ jobs:
           cache: pip
           cache-dependency-path: starter-kit/pyproject.toml
       - run: pip install -q ./starter-kit
+      - name: viet policy (Apache-2.0, github.com/Viet1004/neurips2026-smart-buildings-read-between-the-lines)
+        run: |
+          git clone -q --depth 1 https://github.com/Viet1004/neurips2026-smart-buildings-read-between-the-lines viet
+          pip install -q scipy scikit-learn
       - name: run
         working-directory: starter-kit
         env:
