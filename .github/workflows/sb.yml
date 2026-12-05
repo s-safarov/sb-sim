@@ -1,0 +1,67 @@
+name: sb-sim
+# Параллельные прогоны симулятора Smart Buildings.
+# runs — JSON-список строк "building|weather|standby_K|threshold_K" (standby = none → базовая политика)
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: 'JSON list "building|weather|standby|thr"'
+        required: true
+      steps:
+        description: 'шагов (8640 = полный эпизод)'
+        default: '8640'
+jobs:
+  sim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        run: ${{ fromJSON(github.event.inputs.runs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: smart-buildings-2026/starter-kit
+          path: starter-kit
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: starter-kit/pyproject.toml
+      - run: pip install -q ./starter-kit
+      - name: policies (private Kaggle dataset)
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          pip install -q kaggle
+          kaggle datasets download safar1/sb-policies -p sb --unzip --force > /dev/null
+          ls sb
+      - name: run
+        working-directory: starter-kit
+        env:
+          RUN: ${{ matrix.run }}
+          STEPS: ${{ github.event.inputs.steps }}
+        run: |
+          IFS='|' read b w s t p <<< "$RUN"
+          python ../sb/local_run.py "$b" "$w" "$s" "$t" "$STEPS" "$p" 2>&1 | tee log.txt | tail -5
+          grep RESULT log.txt > "../res_${b}_${w}_${s}_${t}_$(echo "$p" | md5sum | cut -c1-6).txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: res-${{ strategy.job-index }}
+          path: res_*.txt
+  collect:
+    needs: sim
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all
+          merge-multiple: true
+      - run: cat all/*.txt | sort | tee results.txt >> $GITHUB_STEP_SUMMARY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results.txt
