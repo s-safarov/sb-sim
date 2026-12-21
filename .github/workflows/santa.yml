@@ -23,7 +23,7 @@ jobs:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
           set -e
-          pip install -q -U kaggle pandas 2>&1 | tail -1
+          pip install -q -U six kaggle pandas 2>&1 | tail -1
           export KAGGLE_API_TOKEN="$(printf '%s' "$KAGGLE_API_TOKEN" | tr -d '[:space:]')"
           mkdir -p /tmp/in && cd /tmp/in
           kaggle competitions download -c santa-2026 -p . > /tmp/kd.txt 2>&1 || { tail -3 /tmp/kd.txt | cut -c1-200; exit 1; }
