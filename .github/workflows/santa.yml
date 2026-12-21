@@ -6,6 +6,7 @@ on:
       idx: {description: "JSON list of shard indexes", default: "[0]"}
       nshard: {description: "number of shards", default: "20"}
       secs: {description: "engine seconds", default: "17000"}
+      per: {description: "seconds per puzzle", default: "60"}
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -36,7 +37,7 @@ jobs:
         run: |
           P="$(printf '%s' "$KAGGLE_API_TOKEN" | tr -d '[:space:]')"
           mkdir -p /tmp/p /tmp/w && printf '%s' "$P" | openssl enc -d -aes-256-cbc -pbkdf2 -in "${{ github.event.inputs.payload }}" -pass stdin | tar xz -C /tmp/p
-          cd /tmp/p && NB_INPUT=/tmp/in NB_OUT=/tmp/w CORES=$(nproc) ENGINE_SECONDS=${{ github.event.inputs.secs }} PER_PUZZLE=60 SHARD=${{ matrix.i }} NSHARD=${{ github.event.inputs.nshard }} SEED=$((1000+${{ matrix.i }})) python run.py > /tmp/w/log.txt 2>&1 || echo "exit $?"
+          cd /tmp/p && NB_INPUT=/tmp/in NB_OUT=/tmp/w CORES=$(nproc) ENGINE_SECONDS=${{ github.event.inputs.secs }} PER_PUZZLE=${{ github.event.inputs.per }} SHARD=${{ matrix.i }} NSHARD=${{ github.event.inputs.nshard }} SEED=$((1000+${{ matrix.i }})) python run.py > /tmp/w/log.txt 2>&1 || echo "exit $?"
           echo done
       - name: pack
         if: always()
