@@ -27,7 +27,7 @@ jobs:
           export KAGGLE_API_TOKEN="$(printf '%s' "$KAGGLE_API_TOKEN" | tr -d '[:space:]')"
           mkdir -p /tmp/in && cd /tmp/in
           kaggle competitions download -c santa-2026 -p . > /tmp/kd.txt 2>&1 || { tail -3 /tmp/kd.txt | cut -c1-200; exit 1; }
-          kaggle datasets download safar1/santa-merge-own -p . > /tmp/kd2.txt 2>&1 || { tail -3 /tmp/kd2.txt | cut -c1-200; exit 1; }
+          kaggle datasets download safar1/santa-merge-21 -p . > /tmp/kd2.txt 2>&1 || { tail -3 /tmp/kd2.txt | cut -c1-200; exit 1; }
           for z in *.zip; do unzip -q -o "$z" && rm "$z"; done
           echo "files: $(ls -R | wc -l)"
       - name: run
